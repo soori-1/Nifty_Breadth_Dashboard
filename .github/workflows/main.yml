@@ -1,0 +1,29 @@
+name: Daily Nifty Update
+
+on:
+  schedule:
+    - cron: '30 10 * * 1-5' # 4:00 PM IST Monday-Friday
+  workflow_dispatch: # Allows you to run it manually
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v2
+      - name: Setup Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.9'
+      - name: Install Dependencies
+        run: pip install yfinance pandas
+      - name: Run Update Script
+        run: python update_data.py
+      - name: Commit and Push changes
+        run: |
+          git config --global user.name 'GitHub Action'
+          git config --global user.email 'action@github.com'
+          git add Nifty500_Integrated_2000_2026.csv
+          git commit -m "Auto-update market data" || exit 0
+          git push
+          
